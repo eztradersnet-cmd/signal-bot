@@ -89,7 +89,8 @@ def fmt(s, digits=5):
             f"Signal candle (open time): {s['time']:%Y-%m-%d %H:%M}\n"
             + ("⚠️ Friday: on an FTMO Standard <b>funded</b> account, close before the weekend.\n"
                if datetime.now(timezone.utc).weekday() == 4 else "") +
-            f"<i>Not financial advice. Check spread and news before entering.</i>")
+            f"📝 <b>PAPER ONLY</b>: unproven, lost money in the 2010-2026 test. Do not trade on a real or challenge account.\n"
+            f"<i>Not financial advice.</i>")
 
 
 def load_state():
@@ -120,7 +121,7 @@ def check_once(p):
             hit_tp = b.High >= t["tp"] if buy else b.Low <= t["tp"]
             if hit_sl or hit_tp:   # if both in one candle, count the stop (like the backtest)
                 res = "❌ hit stop loss" if hit_sl else "✅ hit take profit"
-                send(f"{name} {t['side']} from {t['entry']:.{digits}f} {res}")
+                send(f"📝 Paper: {name} {t['side']} from {t['entry']:.{digits}f} {res}")
                 st = {"time": st.get("time"), "last_exit": str(ts)}
                 save_state(st)
                 print(datetime.now(timezone.utc), "CLOSED", res)
