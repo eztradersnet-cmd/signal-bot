@@ -34,6 +34,10 @@ STATE_FILE = "last_signal.json"
 def find_chat_id():
     """If no chat id is set, use the most recent chat that messaged the bot (send it "hi" first)."""
     r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", timeout=20).json()
+    if not r.get("ok"):
+        raise SystemExit(f"Telegram rejected the token: {r.get('description')}")
+    me = requests.get(f"https://api.telegram.org/bot{TOKEN}/getMe", timeout=20).json().get("result", {})
+    print(f"Token OK for @{me.get('username')}; {len(r.get('result', []))} new message(s) waiting")
     for u in reversed(r.get("result", [])):
         msg = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
         if "chat" in msg:
