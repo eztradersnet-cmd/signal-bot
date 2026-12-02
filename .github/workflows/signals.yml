@@ -1,10 +1,10 @@
-# Runs the signal check a few minutes after every hourly candle closes, Sunday evening to Friday night (UTC).
+# Runs the signal check about 17 minutes after every hourly candle closes (less busy than the top of the hour), Sunday evening to Friday night (UTC).
 # Needs the repository secret TELEGRAM_TOKEN. TELEGRAM_CHAT_ID is optional: if it is not set,
 # the bot uses the chat that last messaged it and saves that id to chat_id.txt.
 name: signals
 on:
   schedule:
-    - cron: "4 * * * 0-5"
+    - cron: "17 * * * 0-5"
   workflow_dispatch:        # lets you press "Run workflow" by hand
     inputs:
       test:
