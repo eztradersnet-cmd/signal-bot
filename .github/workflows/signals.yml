@@ -1,5 +1,6 @@
 # Runs the signal check a few minutes after every hourly candle closes, Sunday evening to Friday night (UTC).
-# Needs two repository secrets: TELEGRAM_TOKEN and TELEGRAM_CHAT_ID.
+# Needs the repository secret TELEGRAM_TOKEN. TELEGRAM_CHAT_ID is optional: if it is not set,
+# the bot uses the chat that last messaged it and saves that id to chat_id.txt.
 name: signals
 on:
   schedule:
@@ -34,8 +35,8 @@ jobs:
           ACCOUNT_SIZE: ${{ vars.ACCOUNT_SIZE || '200000' }}
         run: |
           if [ "${{ inputs.test }}" = "true" ]; then python bot.py --test; else python bot.py --once; fi
-      - name: Save last signal
+      - name: Save last signal and chat id
         run: |
           git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
-          git add -f last_signal.json 2>/dev/null || true
+          for f in last_signal.json chat_id.txt; do [ -f "$f" ] && git add -f "$f"; done; true
           git diff --cached --quiet || (git commit -m "Record last signal" && git push)

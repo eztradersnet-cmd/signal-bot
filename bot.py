@@ -25,6 +25,9 @@ RISK_PCT = float(os.getenv("RISK_PCT", "1.0"))  # % of account to risk per trade
 ACCOUNT_SIZE = float(os.getenv("ACCOUNT_SIZE", "200000"))
 TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+CHAT_FILE = "chat_id.txt"   # remembers the chat id found automatically, so it keeps working
+if not CHAT_ID and os.path.exists(CHAT_FILE):
+    CHAT_ID = open(CHAT_FILE).read().strip()
 STATE_FILE = "last_signal.json"
 
 
@@ -34,8 +37,10 @@ def find_chat_id():
     for u in reversed(r.get("result", [])):
         msg = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
         if "chat" in msg:
-            print(f"Found chat id {msg['chat']['id']}. Save it as TELEGRAM_CHAT_ID.")
-            return str(msg["chat"]["id"])
+            cid = str(msg["chat"]["id"])
+            open(CHAT_FILE, "w").write(cid)
+            print(f"Found chat id {cid} and saved it to {CHAT_FILE}.")
+            return cid
     raise SystemExit("No chat id: send your bot a message in Telegram first, then run again.")
 
 
