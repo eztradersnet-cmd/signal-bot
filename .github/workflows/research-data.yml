@@ -1,0 +1,24 @@
+# Manual only: downloads EURUSD history for research and saves it to the "data" branch.
+name: research-data
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pandas histdata yfinance
+      - run: python research/get_data.py
+      - name: Save to data branch
+        run: |
+          git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
+          git checkout --orphan data
+          git rm -rq --cached .
+          git add -f research/*.csv
+          git commit -qm "EURUSD research data"
+          git push -f origin data
