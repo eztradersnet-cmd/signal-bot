@@ -1,0 +1,95 @@
+//@version=5
+// EZ Breakout Signals: same rules as the Telegram bot (signal-bot repo).
+// BUY  when a candle closes above the highest high of the previous 50 candles AND above the 200 EMA.
+// SELL when a candle closes below the lowest low of the previous 50 candles AND below the 200 EMA.
+// Stop loss = 2.5 x ATR(14). Take profit = 0.5 x the stop distance.
+// Only one trade at a time: no new signal until the open one hits its SL or TP.
+// Built and tested for EURUSD on the 1-hour chart. Not financial advice.
+indicator("EZ Breakout Signals", overlay = true, max_lines_count = 500, max_labels_count = 500)
+
+// ---------- Settings ----------
+lookback  = input.int(50,    "Breakout lookback (candles)", minval = 2)
+emaLen    = input.int(200,   "Trend EMA length", minval = 2)
+atrLen    = input.int(14,    "ATR length", minval = 1)
+stopAtr   = input.float(2.5, "Stop loss (x ATR)", step = 0.1)
+rr        = input.float(0.5, "Take profit (x stop distance)", step = 0.1)
+grpRisk   = "Position size"
+account   = input.float(200000, "Account size ($)", group = grpRisk)
+riskPct   = input.float(1.0,    "Risk per trade (%)", step = 0.25, group = grpRisk)
+pipSize   = input.float(0.0001, "Pip size (0.0001 for EURUSD)", group = grpRisk)
+pipValue  = input.float(10.0,   "$ per pip for 1 lot (10 for EURUSD)", group = grpRisk)
+grpTg     = "Telegram"
+chatId    = input.string("9043180678", "Telegram chat id", group = grpTg)
+
+// ---------- Indicators ----------
+ema   = ta.ema(close, emaLen)
+atr   = ta.atr(atrLen)
+hh    = ta.highest(high, lookback)[1]   // previous N candles only, not the current one
+ll    = ta.lowest(low, lookback)[1]
+plot(ema, "200 EMA", color = color.new(color.gray, 0), linewidth = 2)
+
+// ---------- Trade tracking (one trade at a time, like the backtest) ----------
+var int   side  = 0      // 1 = long open, -1 = short open, 0 = flat
+var float sl    = na
+var float tp    = na
+var float entry = na
+
+// close an open trade if this candle touched SL or TP (SL counted first if both, like the backtest)
+exitMsg = ""
+if side == 1
+    if low <= sl
+        exitMsg := "❌ " + syminfo.ticker + " BUY hit stop loss"
+    else if high >= tp
+        exitMsg := "✅ " + syminfo.ticker + " BUY hit take profit"
+else if side == -1
+    if high >= sl
+        exitMsg := "❌ " + syminfo.ticker + " SELL hit stop loss"
+    else if low <= tp
+        exitMsg := "✅ " + syminfo.ticker + " SELL hit take profit"
+justClosed = exitMsg != ""
+if justClosed
+    side := 0
+
+// new signal only when flat and the candle has closed
+stopDist = atr * stopAtr
+buySig  = side == 0 and not justClosed and barstate.isconfirmed and close > hh and close > ema
+sellSig = side == 0 and not justClosed and barstate.isconfirmed and close < ll and close < ema
+
+riskUsd = account * riskPct / 100
+lots    = riskUsd / (stopDist / pipSize * pipValue)
+
+if buySig or sellSig
+    side  := buySig ? 1 : -1
+    entry := close
+    sl    := buySig ? close - stopDist : close + stopDist
+    tp    := buySig ? close + stopDist * rr : close - stopDist * rr
+    line.new(bar_index, sl, bar_index + 15, sl, color = color.red,   width = 2)
+    line.new(bar_index, tp, bar_index + 15, tp, color = color.green, width = 2)
+    label.new(bar_index, buySig ? low : high,
+              (buySig ? "BUY " : "SELL ") + str.tostring(lots, "#.##") + " lots",
+              style = buySig ? label.style_label_up : label.style_label_down,
+              color = buySig ? color.green : color.red, textcolor = color.white, size = size.small)
+
+    f = format.mintick
+    txt = (buySig ? "🟢 BUY " : "🔴 SELL ") + syminfo.ticker + " (" + timeframe.period + ")\n" +
+          "Entry: " + str.tostring(entry, f) + "\n" +
+          "Stop loss: " + str.tostring(sl, f) + "\n" +
+          "Take profit: " + str.tostring(tp, f) + "\n" +
+          "Size: " + str.tostring(lots, "#.##") + " lots = $" + str.tostring(riskUsd, "#,###") + " risk"
+    // JSON: Telegram reads chat_id + text; the other fields are there for any other tool you connect.
+    json = '{"chat_id":"' + chatId + '","text":"' + str.replace_all(txt, "\n", "\\n") +
+           '","side":"' + (buySig ? "BUY" : "SELL") + '","symbol":"' + syminfo.ticker +
+           '","entry":' + str.tostring(entry, f) + ',"sl":' + str.tostring(sl, f) +
+           ',"tp":' + str.tostring(tp, f) + ',"lots":' + str.tostring(lots, "#.##") + '}'
+    alert(json, alert.freq_once_per_bar_close)
+
+if justClosed
+    alert('{"chat_id":"' + chatId + '","text":"' + exitMsg + '"}', alert.freq_once_per_bar_close)
+
+// arrows on the chart
+plotshape(buySig,  "Buy",  shape.triangleup,   location.belowbar, color.green, size = size.small)
+plotshape(sellSig, "Sell", shape.triangledown, location.abovebar, color.red,   size = size.small)
+
+// simple alerts too (for phone/app notifications without a webhook)
+alertcondition(buySig,  "EZ BUY",  "EZ Breakout BUY on {{ticker}} at {{close}}")
+alertcondition(sellSig, "EZ SELL", "EZ Breakout SELL on {{ticker}} at {{close}}")

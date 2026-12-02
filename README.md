@@ -63,6 +63,10 @@ On the real trade order, 1% risk passed both phases after 132 trades (about 9 mo
 back to back. The balanced mode passes less often at every risk level (84% at 1%).
 These numbers assume the future looks like EURUSD 2017. Treat "edge halved" as the realistic case.
 
+## TradingView version
+See `tradingview/TRADINGVIEW_SETUP.md`: same rules as a chart indicator with arrows, SL/TP lines and
+alerts that post straight to Telegram via webhook.
+
 ## Run it
 ```
 pip install -r requirements.txt
@@ -71,6 +75,7 @@ pip install -r requirements.txt
 export TELEGRAM_TOKEN=123:abc  TELEGRAM_CHAT_ID=123456789  RISK_PCT=1  ACCOUNT_SIZE=200000     # Windows: set TELEGRAM_TOKEN=...
 python bot.py --test     # sends a test message
 python bot.py            # runs, checks every 5 min, posts when a candle closes with a signal
+                         # one trade at a time (like the backtest); reports when SL or TP is hit
 ```
 Options (environment variables): `SYMBOL` (EURUSD=X, GBPUSD=X, GC=F gold, NQ=F), `MODE`
 (high_winrate / balanced), `RISK_PCT`, `ACCOUNT_SIZE` (messages show lot size for USD-quoted pairs). Other symbols are untested: run the backtest on them first.

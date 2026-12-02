@@ -14,6 +14,7 @@ Setup:
 """
 import argparse, json, os, time
 from datetime import datetime, timezone
+import pandas as pd
 import requests
 import yfinance as yf
 from strategy import params, PRESETS, indicators, signal_at
@@ -91,19 +92,50 @@ def fmt(s, digits=5):
             f"<i>Not financial advice. Check spread and news before entering.</i>")
 
 
-def load_last():
+def load_state():
     try:
-        return json.load(open(STATE_FILE)).get("time")
+        return json.load(open(STATE_FILE))
     except Exception:
-        return None
+        return {}
+
+
+def save_state(st):
+    json.dump(st, open(STATE_FILE, "w"))
 
 
 def check_once(p):
+    """Same as the backtest: one trade at a time. While a signal is open, watch for its SL/TP
+    instead of sending new signals; once it closes, report the result and look for the next one."""
     df = indicators(fetch(), p)
+    st = load_state()
+    digits = 2 if df.Close.iloc[-1] > 100 else 5
+    name = SYMBOL.replace("=X", "")
+    t = st.get("open")
+    last_exit = st.get("last_exit")
+    if t:
+        after = df[df.index > pd.Timestamp(t["time"])]
+        for ts, b in after.iterrows():
+            buy = t["side"] == "BUY"
+            hit_sl = b.Low <= t["sl"] if buy else b.High >= t["sl"]
+            hit_tp = b.High >= t["tp"] if buy else b.Low <= t["tp"]
+            if hit_sl or hit_tp:   # if both in one candle, count the stop (like the backtest)
+                res = "❌ hit stop loss" if hit_sl else "✅ hit take profit"
+                send(f"{name} {t['side']} from {t['entry']:.{digits}f} {res}")
+                st = {"time": st.get("time"), "last_exit": str(ts)}
+                save_state(st)
+                print(datetime.now(timezone.utc), "CLOSED", res)
+                t, last_exit = None, str(ts)
+                break
+        if t:
+            print(datetime.now(timezone.utc), "trade still open, no new signals")
+            return
     s = signal_at(df, len(df) - 1, p)
-    if s and str(s["time"]) != load_last():
-        send(fmt(s, 2 if s["entry"] > 100 else 5))
-        json.dump({"time": str(s["time"])}, open(STATE_FILE, "w"))
+    fresh = s and str(s["time"]) != st.get("time") and \
+        (not last_exit or pd.Timestamp(s["time"]) > pd.Timestamp(last_exit))
+    if fresh:
+        send(fmt(s, digits))
+        save_state({"time": str(s["time"]), "last_exit": last_exit,
+                    "open": {k: (str(v) if k == "time" else v) for k, v in s.items()}})
         print(datetime.now(timezone.utc), "SENT", s["side"], s["entry"])
     else:
         print(datetime.now(timezone.utc), "no new signal")
