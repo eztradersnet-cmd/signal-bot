@@ -1,0 +1,108 @@
+"""Telegram signal bot.
+
+Checks the market once per closed candle and posts BUY/SELL signals (entry, stop, take profit)
+to a Telegram chat. Signals only: it never places trades.
+
+Setup:
+  1. In Telegram, message @BotFather -> /newbot -> copy the token.
+  2. Send any message to your new bot, then open
+     https://api.telegram.org/bot<TOKEN>/getUpdates and copy "chat":{"id": ...}
+  3. Set them as environment variables (or edit config below):
+       TELEGRAM_TOKEN=...   TELEGRAM_CHAT_ID=...
+  4. python bot.py --test      (sends a test message)
+     python bot.py             (runs forever)
+"""
+import argparse, json, os, time
+from datetime import datetime, timezone
+import requests
+import yfinance as yf
+from strategy import params, PRESETS, indicators, signal_at
+
+SYMBOL = os.getenv("SYMBOL", "EURUSD=X")     # Yahoo symbol: EURUSD=X, GBPUSD=X, GC=F (gold), NQ=F
+INTERVAL = os.getenv("INTERVAL", "1h")        # the backtest used 1h candles
+MODE = os.getenv("MODE", "high_winrate")      # or "balanced"
+RISK_PCT = float(os.getenv("RISK_PCT", "1.0"))  # % of account to risk per trade (FTMO sim: 1% recommended)
+ACCOUNT_SIZE = float(os.getenv("ACCOUNT_SIZE", "200000"))
+TOKEN = os.getenv("TELEGRAM_TOKEN", "")
+CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+STATE_FILE = "last_signal.json"
+
+
+def send(text):
+    if not TOKEN or not CHAT_ID:
+        raise SystemExit("Set TELEGRAM_TOKEN and TELEGRAM_CHAT_ID first (see top of bot.py).")
+    r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+                      data={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=20)
+    r.raise_for_status()
+
+
+def fetch():
+    df = yf.download(SYMBOL, period="60d", interval=INTERVAL, progress=False, auto_adjust=False)
+    if hasattr(df.columns, "levels"):          # newer yfinance returns MultiIndex columns
+        df.columns = df.columns.get_level_values(0)
+    df = df[["Open", "High", "Low", "Close"]].dropna()
+    return df.iloc[:-1]                         # drop the candle that is still forming
+
+
+def lots_line(risk):
+    """Lot size for USD-quoted forex pairs (EURUSD, GBPUSD, AUDUSD...): 1 lot = $10 per pip."""
+    sym = SYMBOL.replace("=X", "")
+    risk_usd = ACCOUNT_SIZE * RISK_PCT / 100
+    if len(sym) == 6 and sym.endswith("USD"):
+        pips = risk / 0.0001
+        return f"Size: {risk_usd / (pips * 10):.2f} lots = ${risk_usd:,.0f} risk ({pips:.1f} pip stop)\n"
+    return f"Size: risk ${risk_usd:,.0f} ({RISK_PCT}% of ${ACCOUNT_SIZE:,.0f}); size it so the stop loses that\n"
+
+
+def fmt(s, digits=5):
+    risk = abs(s["entry"] - s["sl"])
+    arrow = "🟢 BUY" if s["side"] == "BUY" else "🔴 SELL"
+    return (f"<b>{arrow} {SYMBOL.replace('=X', '')}</b>  ({INTERVAL}, {MODE})\n"
+            f"Entry: {s['entry']:.{digits}f}\n"
+            f"Stop loss: {s['sl']:.{digits}f}\n"
+            f"Take profit: {s['tp']:.{digits}f}\n"
+            + lots_line(risk) +
+            f"Signal candle (open time): {s['time']:%Y-%m-%d %H:%M}\n"
+            + ("⚠️ Friday: on an FTMO Standard <b>funded</b> account, close before the weekend.\n"
+               if datetime.now(timezone.utc).weekday() == 4 else "") +
+            f"<i>Not financial advice. Check spread and news before entering.</i>")
+
+
+def load_last():
+    try:
+        return json.load(open(STATE_FILE)).get("time")
+    except Exception:
+        return None
+
+
+def check_once(p):
+    df = indicators(fetch(), p)
+    s = signal_at(df, len(df) - 1, p)
+    if s and str(s["time"]) != load_last():
+        send(fmt(s, 2 if s["entry"] > 100 else 5))
+        json.dump({"time": str(s["time"])}, open(STATE_FILE, "w"))
+        print(datetime.now(timezone.utc), "SENT", s["side"], s["entry"])
+    else:
+        print(datetime.now(timezone.utc), "no new signal")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test", action="store_true", help="send a test message and exit")
+    ap.add_argument("--once", action="store_true", help="check one time and exit (for cron/Task Scheduler)")
+    a = ap.parse_args()
+    if MODE not in PRESETS:
+        raise SystemExit(f"MODE must be one of {list(PRESETS)}")
+    p = params(MODE)
+    if a.test:
+        send(f"✅ Signal bot connected: {SYMBOL} {INTERVAL} ({MODE})"); print("Test sent."); raise SystemExit
+    while True:
+        try:
+            check_once(p)
+        except Exception as e:
+            print("error:", e)
+            if a.once:
+                raise
+        if a.once:
+            break
+        time.sleep(300)   # check every 5 minutes; a signal can only appear when a candle closes
