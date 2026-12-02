@@ -28,9 +28,23 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 STATE_FILE = "last_signal.json"
 
 
+def find_chat_id():
+    """If no chat id is set, use the most recent chat that messaged the bot (send it "hi" first)."""
+    r = requests.get(f"https://api.telegram.org/bot{TOKEN}/getUpdates", timeout=20).json()
+    for u in reversed(r.get("result", [])):
+        msg = u.get("message") or u.get("channel_post") or u.get("my_chat_member") or {}
+        if "chat" in msg:
+            print(f"Found chat id {msg['chat']['id']}. Save it as TELEGRAM_CHAT_ID.")
+            return str(msg["chat"]["id"])
+    raise SystemExit("No chat id: send your bot a message in Telegram first, then run again.")
+
+
 def send(text):
-    if not TOKEN or not CHAT_ID:
-        raise SystemExit("Set TELEGRAM_TOKEN and TELEGRAM_CHAT_ID first (see top of bot.py).")
+    global CHAT_ID
+    if not TOKEN:
+        raise SystemExit("Set TELEGRAM_TOKEN first (see top of bot.py).")
+    if not CHAT_ID:
+        CHAT_ID = find_chat_id()
     r = requests.post(f"https://api.telegram.org/bot{TOKEN}/sendMessage",
                       data={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=20)
     r.raise_for_status()
