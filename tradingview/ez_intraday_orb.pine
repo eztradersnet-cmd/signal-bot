@@ -1,0 +1,89 @@
+//@version=5
+// EZ Intraday ORB (PAPER ONLY: no edge after costs in the 2010-2026 test).
+// Same rules as intraday.py in the signal-bot repo. Use a 15-minute chart.
+//   Opening range = first 60 minutes of the session. Trade only in the 200-day trend direction
+//   (yesterday's close vs its 200-day average, no lookahead). Entry = first 15m close beyond the range
+//   within 2 hours. Stop = other side of the range. Exit at the session close. One trade per day.
+// Presets: US500/SPY & US100/QQQ: 0930-1600 America/New_York; GER40: 0900-1730 Europe/Berlin;
+//          XAUUSD: 0800-1630 Europe/London. Use ONE of US500 or SPY (and US100 or QQQ): same trade.
+indicator("EZ Intraday ORB (paper)", overlay = true, max_lines_count = 200, max_labels_count = 200)
+
+sess      = input.session("0930-1600", "Session (exchange hours)")
+tz        = input.string("America/New_York", "Session time zone", options = ["America/New_York", "Europe/Berlin", "Europe/London"])
+rangeMin  = input.int(60, "Opening range (minutes)")
+entryMin  = input.int(120, "Entry window after the range (minutes)")
+account   = input.float(200000, "Account size ($)")
+riskPct   = input.float(0.25, "Risk per trade (%)", step = 0.05)
+ptValue   = input.float(1.0, "Value of 1 point for 1 unit/lot (gold on FTMO: 100)")
+chatId    = input.string("9043180678", "Telegram chat id")
+
+inSess   = not na(time(timeframe.period, sess, tz))
+endMin   = str.tonumber(str.substring(sess, 5, 7)) * 60 + str.tonumber(str.substring(sess, 7, 9))   // session end, minutes after midnight
+newDay   = inSess and not inSess[1]
+var int   t0 = na
+var float hi = na
+var float lo = na
+var bool  done = false
+var int   side = 0
+var float entry = na
+var float sl = na
+if newDay
+    t0 := time
+    hi := high
+    lo := low
+    done := false
+    side := 0
+minsIn = inSess and not na(t0) ? (time - t0) / 60000 : -1
+if inSess and minsIn >= 0 and minsIn < rangeMin and not newDay
+    hi := math.max(hi, high)
+    lo := math.min(lo, low)
+
+// 200-day trend from completed daily bars only (non-repainting pattern from rule 27)
+trendUp = request.security(syminfo.tickerid, "D", close[1] > ta.sma(close, 200)[1], lookahead = barmerge.lookahead_on)
+
+inWindow = inSess and minsIn >= rangeMin and minsIn < rangeMin + entryMin
+brkUp = inWindow and not done and barstate.isconfirmed and close > hi
+brkDn = inWindow and not done and barstate.isconfirmed and close < lo
+buySig  = brkUp and trendUp
+sellSig = brkDn and not trendUp
+if brkUp or brkDn
+    done := true          // first breakout of the day only, even if it is against the trend
+
+f = format.mintick
+if buySig or sellSig
+    side  := buySig ? 1 : -1
+    entry := close
+    sl    := buySig ? lo : hi
+    risk  = account * riskPct / 100
+    qty   = risk / (math.abs(entry - sl) * ptValue)
+    line.new(bar_index, sl, bar_index + 12, sl, color = color.red, width = 2)
+    label.new(bar_index, buySig ? low : high, (buySig ? "BUY " : "SELL ") + str.tostring(qty, "#.##"),
+              style = buySig ? label.style_label_up : label.style_label_down,
+              color = buySig ? color.green : color.red, textcolor = color.white, size = size.small)
+    txt = (buySig ? "🟢 BUY " : "🔴 SELL ") + syminfo.ticker + " (opening-range breakout)\n" +
+          "Entry: " + str.tostring(entry, f) + "\nStop loss: " + str.tostring(sl, f) +
+          "\nExit: at the session close\nSize: " + str.tostring(qty, "#.##") + " ($" + str.tostring(risk, "#,###") + " risk)" +
+          "\n📝 PAPER ONLY: no edge after costs in the 2010-2026 test."
+    alert('{"chat_id":"' + chatId + '","text":"' + str.replace_all(txt, "\n", "\\n") + '"}', alert.freq_once_per_bar_close)
+
+// manage the open trade: stop on a closed candle, otherwise exit on the last candle of the session
+exitNow = false
+exitTxt = ""
+if side != 0 and barstate.isconfirmed and not (buySig or sellSig)
+    if (side == 1 and low <= sl) or (side == -1 and high >= sl)
+        exitNow := true
+        exitTxt := "❌ stop loss"
+    else if not inSess or hour(time_close, tz) * 60 + minute(time_close, tz) >= endMin
+        exitNow := true
+        exitTxt := "🔔 session close"
+if exitNow
+    px = exitTxt == "❌ stop loss" ? sl : close
+    r  = side * (px - entry) / math.abs(entry - sl)
+    alert('{"chat_id":"' + chatId + '","text":"📝 Paper: ' + syminfo.ticker + (side == 1 ? " BUY" : " SELL") +
+          " closed at " + str.tostring(px, f) + " (" + exitTxt + "), " + str.tostring(r, "+#.##;-#.##") + 'R"}', alert.freq_once_per_bar_close)
+    side := 0
+
+plot(inSess and minsIn >= rangeMin ? hi : na, "Range high", color.new(color.blue, 0), style = plot.style_linebr)
+plot(inSess and minsIn >= rangeMin ? lo : na, "Range low",  color.new(color.orange, 0), style = plot.style_linebr)
+plotshape(buySig,  "Buy",  shape.triangleup,   location.belowbar, color.green, size = size.small)
+plotshape(sellSig, "Sell", shape.triangledown, location.abovebar, color.red,   size = size.small)
