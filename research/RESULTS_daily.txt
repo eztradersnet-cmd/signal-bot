@@ -1,0 +1,38 @@
+
+===== DIP on US500, US100, GER40  (risk 1.0% per trade) =====
+                                                                        params  train_trades  train_win  train_pf  train_avg_R  test_trades  test_win  test_pf  test_avg_R  test_ret_yr
+    {'entry': 'rsi2', 'rsi2': 10, 'exit': 'sma5', 'stop': 2.5, 'max_days': 10}           219       66.2      1.33        0.062          225      70.7     1.26       0.051          1.3
+    {'entry': 'rsi2', 'rsi2': 10, 'exit': 'sma5', 'stop': 3.5, 'max_days': 10}           212       67.5      1.45        0.056          217      70.0     1.19       0.027          0.7
+     {'entry': 'rsi2', 'rsi2': 10, 'exit': 'rsi', 'stop': 2.5, 'max_days': 10}           208       65.9      1.33        0.091          210      64.3     1.09       0.027          0.6
+     {'entry': 'rsi2', 'rsi2': 10, 'exit': 'rsi', 'stop': 3.5, 'max_days': 10}           200       70.0      1.46        0.085          201      68.2     1.11       0.024          0.6
+{'entry': 'rsi10_bb', 'rsi2': 10, 'exit': 'sma5', 'stop': 2.5, 'max_days': 10}            66       77.3      2.21        0.188           83      72.3     1.52       0.112          1.1
+{'entry': 'rsi10_bb', 'rsi2': 10, 'exit': 'sma5', 'stop': 3.5, 'max_days': 10}            66       78.8      2.18        0.136           81      75.3     1.56       0.084          0.8
+ {'entry': 'rsi10_bb', 'rsi2': 10, 'exit': 'rsi', 'stop': 2.5, 'max_days': 10}            61       62.3      1.46        0.157           79      53.2     1.05       0.023          0.2
+ {'entry': 'rsi10_bb', 'rsi2': 10, 'exit': 'rsi', 'stop': 3.5, 'max_days': 10}            61       67.2      1.69        0.154           75      60.0     1.18       0.054          0.5
+
+Picked on 2010-2017 only: {'entry': 'rsi10_bb', 'rsi2': 10, 'exit': 'sma5', 'stop': 2.5, 'max_days': 10}
+Out-of-sample 2018-2026: {'trades': 83, 'per_month': 0.8, 'win': np.float64(72.3), 'pf': np.float64(1.52), 'avg_R': np.float64(0.112), 'ret_yr': np.float64(1.1)}
+Per market avg R 2018-2026: {'GER40': 0.033, 'US100': 0.187, 'US500': 0.105}
+Gross (no cost) avg R 2018-2026: 0.128
+FTMO 2-Step, a new challenge every month 2011-2026, risk 0.5%: {'starts': 186, 'passed': 0, 'failed': 0, 'pass_pct': None, 'median_months': None}
+FTMO 2-Step, a new challenge every month 2011-2026, risk 1.0%: {'starts': 186, 'passed': 55, 'failed': 0, 'pass_pct': np.float64(100.0), 'median_months': np.float64(145.5)}
+FTMO 2-Step, a new challenge every month 2011-2026, risk 1.5%: {'starts': 186, 'passed': 59, 'failed': 56, 'pass_pct': np.float64(51.3), 'median_months': np.float64(85.6)}
+
+===== BREAKOUT on US500, US100, GER40, EURUSD, USDJPY, XAUUSD, BTCUSD  (risk 0.5% per trade) =====
+                               params  train_trades  train_win  train_pf  train_avg_R  test_trades  test_win  test_pf  test_avg_R  test_ret_yr
+ {'look': 20, 'stop': 2.5, 'tp': 0.5}           630       70.3      1.02        0.007          785      70.7     1.04       0.011          0.5
+ {'look': 20, 'stop': 2.5, 'tp': 1.0}           456       54.8      1.03        0.014          560      54.5     1.00       0.002          0.1
+ {'look': 20, 'stop': 2.5, 'tp': 2.0}           309       41.4      1.15        0.099          379      42.0     1.17       0.113          2.4
+ {'look': 50, 'stop': 2.5, 'tp': 0.5}           474       71.1      1.06        0.018          617      69.9     0.99      -0.004         -0.1
+ {'look': 50, 'stop': 2.5, 'tp': 1.0}           347       58.8      1.20        0.090          460      54.6     1.01       0.004          0.1
+ {'look': 50, 'stop': 2.5, 'tp': 2.0}           256       42.6      1.20        0.131          314      42.7     1.19       0.123          2.2
+
+Picked on 2010-2017 only: {'look': 50, 'stop': 2.5, 'tp': 2.0}
+Out-of-sample 2018-2026: {'trades': 314, 'per_month': 2.9, 'win': np.float64(42.7), 'pf': np.float64(1.19), 'avg_R': np.float64(0.123), 'ret_yr': np.float64(2.2)}
+Per market avg R 2018-2026: {'BTCUSD': 0.327, 'EURUSD': -0.237, 'GER40': -0.26, 'US100': 0.405, 'US500': -0.024, 'USDJPY': 0.081, 'XAUUSD': 0.452}
+Gross (no cost) avg R 2018-2026: 0.265
+FTMO 2-Step, a new challenge every month 2011-2026, risk 0.25%: {'starts': 186, 'passed': 83, 'failed': 0, 'pass_pct': np.float64(100.0), 'median_months': np.float64(123.5)}
+FTMO 2-Step, a new challenge every month 2011-2026, risk 0.5%: {'starts': 186, 'passed': 112, 'failed': 27, 'pass_pct': np.float64(80.6), 'median_months': np.float64(50.3)}
+FTMO 2-Step, a new challenge every month 2011-2026, risk 0.75%: {'starts': 186, 'passed': 109, 'failed': 75, 'pass_pct': np.float64(59.2), 'median_months': np.float64(25.3)}
+
+Note: 'pass_pct' counts only challenges that finished (passed or failed) before Dec 2026; most starts at low risk never reached the target.
