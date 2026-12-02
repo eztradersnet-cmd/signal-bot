@@ -1,0 +1,29 @@
+# Manual only: downloads 15-minute research data to the "data-intraday" branch.
+name: research-intraday
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pandas histdata
+      - run: |
+          python research/get_intraday.py spxusd US500 &
+          python research/get_intraday.py nsxusd US100 &
+          python research/get_intraday.py grxeur GER40 &
+          python research/get_intraday.py xauusd XAUUSD &
+          wait
+      - name: Save to data-intraday branch
+        run: |
+          git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
+          git checkout --orphan data-intraday
+          git rm -rq --cached .
+          git add -f research/m15_*.csv.gz
+          git commit -qm "Intraday research data"
+          git push -f origin data-intraday
