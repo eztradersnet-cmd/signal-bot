@@ -11,7 +11,15 @@ Trend breakout: BUY when a 1h candle closes above the highest high of the previo
 | `high_winrate` (default) | 50 candles | 2.5 ATR | 0.5 x stop |
 | `balanced` | 20 candles | 2.5 ATR | 1.5 x stop |
 
-## Backtest results (EURUSD 1h, Apr 2017 to Feb 2018, 5,000 candles, 1 pip cost per trade)
+## ⚠️ Long-term result (Dec 2026 study, EURUSD 1h 2010 to Nov 2026, 1.2 pip cost)
+The current bot **loses money over the long run**: 3,030 trades, 65.7% win rate, profit factor 0.87,
+about -8% a year at 1% risk, and only a ~4% chance of passing the FTMO 2-Step. It loses even with
+zero trading costs. The 2017 sample below was an unusually good year for it.
+None of the tested add-ons (EMA 50/200 filter, RSI+Bollinger dip, pullback entry, volatility sizing,
+walk-forward selection) produced a usable edge. Details: `research/RESULTS.txt`, code in `research/`.
+Data: histdata.com 1-minute bars via the `research-data` workflow (saved on the `data` branch).
+
+## Original backtest (EURUSD 1h, Apr 2017 to Feb 2018, 5,000 candles, 1 pip cost per trade)
 
 | | high_winrate | balanced |
 |---|---|---|
