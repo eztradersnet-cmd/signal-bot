@@ -1,0 +1,33 @@
+                                setup  train_n  train_win  train_pf  train_avg_R  test_n  test_win  test_pf  test_avg_R
+     US500 ORB 30m target close trend      803       39.2      0.86       -0.093    1171      38.8     0.94      -0.036
+ US500 ORB 30m target close trend+adx      395       37.5      0.72       -0.187     709      39.2     0.96      -0.026
+       US500 ORB 30m target 2.0 trend      803       47.8      0.84       -0.089    1171      44.2     0.80      -0.112
+   US500 ORB 30m target 2.0 trend+adx      395       45.8      0.76       -0.141     709      44.9     0.82      -0.097
+     US500 ORB 60m target close trend      771       46.8      0.90       -0.049    1101      46.1     0.99      -0.004
+ US500 ORB 60m target close trend+adx      354       46.6      0.85       -0.073     671      46.9     0.99      -0.006
+       US500 ORB 60m target 2.0 trend      771       50.8      0.94       -0.025    1101      48.8     0.93      -0.029
+   US500 ORB 60m target 2.0 trend+adx      354       50.8      0.91       -0.040     671      49.8     0.98      -0.008
+     US100 ORB 30m target close trend      813       36.4      0.86       -0.092    1128      41.0     1.11       0.063
+ US100 ORB 30m target close trend+adx      488       37.3      0.82       -0.117     684      39.0     1.04       0.027
+       US100 ORB 30m target 2.0 trend      813       44.8      0.77       -0.132    1128      46.5     0.89      -0.054
+   US100 ORB 30m target 2.0 trend+adx      488       46.3      0.81       -0.104     684      44.4     0.84      -0.086
+     US100 ORB 60m target close trend      754       44.3      0.98       -0.012    1095      48.3     1.07       0.028
+ US100 ORB 60m target close trend+adx      452       43.8      0.89       -0.052     666      48.5     1.07       0.034
+       US100 ORB 60m target 2.0 trend      754       48.5      0.88       -0.057    1095      50.8     0.96      -0.015
+   US100 ORB 60m target 2.0 trend+adx      452       48.9      0.87       -0.061     666      50.6     0.95      -0.020
+     GER40 ORB 30m target close trend      692       36.0      0.94       -0.039    1084      38.9     0.97      -0.020
+ GER40 ORB 30m target close trend+adx      405       37.0      0.95       -0.034     606      38.6     0.87      -0.077
+       GER40 ORB 30m target 2.0 trend      692       43.4      0.88       -0.066    1084      47.0     1.01       0.007
+   GER40 ORB 30m target 2.0 trend+adx      405       43.0      0.90       -0.058     606      46.7     0.97      -0.014
+     GER40 ORB 60m target close trend      644       42.1      0.95       -0.024    1006      43.5     1.01       0.005
+ GER40 ORB 60m target close trend+adx      367       43.3      1.03        0.017     548      43.1     0.90      -0.051
+       GER40 ORB 60m target 2.0 trend      644       45.5      0.92       -0.041    1006      46.8     0.98      -0.010
+   GER40 ORB 60m target 2.0 trend+adx      367       46.6      1.04        0.021     548      46.5     0.94      -0.028
+    XAUUSD ORB 30m target close trend      923       32.2      1.16        0.125    1035      32.9     0.97      -0.025
+XAUUSD ORB 30m target close trend+adx      625       32.2      1.15        0.110     701      34.2     1.03       0.020
+      XAUUSD ORB 30m target 2.0 trend      923       46.3      0.97       -0.017    1035      43.0     0.94      -0.038
+  XAUUSD ORB 30m target 2.0 trend+adx      625       45.0      0.93       -0.046     701      43.2     0.95      -0.028
+    XAUUSD ORB 60m target close trend      817       36.8      1.11        0.071     966      35.8     0.91      -0.058
+XAUUSD ORB 60m target close trend+adx      560       36.8      1.10        0.064     644      36.5     0.94      -0.041
+      XAUUSD ORB 60m target 2.0 trend      817       46.4      1.04        0.025     966      41.2     0.88      -0.070
+  XAUUSD ORB 60m target 2.0 trend+adx      560       46.4      1.06        0.030     644      41.3     0.89      -0.063

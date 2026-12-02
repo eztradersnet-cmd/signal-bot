@@ -1,0 +1,39 @@
+# PAPER-ONLY intraday opening-range breakout bot (US500/SPY, US100/QQQ, GER40, gold).
+# Runs every 15 minutes, Monday-Friday, 07:00-21:59 UTC (covers London, Frankfurt and New York sessions).
+name: intraday
+on:
+  schedule:
+    - cron: "1,16,31,46 7-21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test message only"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: signals
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check intraday signals
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ACCOUNT_SIZE: ${{ vars.ACCOUNT_SIZE || '200000' }}
+          INTRADAY_RISK_PCT: ${{ vars.INTRADAY_RISK_PCT || '0.25' }}
+        run: |
+          if [ "${{ inputs.test }}" = "true" ]; then python intraday.py --test; else python intraday.py; fi
+      - name: Save state
+        run: |
+          git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
+          for f in intraday_state.json chat_id.txt; do [ -f "$f" ] && git add -f "$f"; done; true
+          git diff --cached --quiet || (git commit -qm "Record intraday state" && git pull -q --rebase && git push -q)

@@ -1,0 +1,50 @@
+Data: {'US500': '2010-11-14..2026-11-13', 'US100': '2010-11-14..2026-11-13', 'GER40': '2010-11-15..2026-11-13', 'XAUUSD': '2010-01-03..2026-11-13'}
+market                  idea  train_n  train_win  train_pf  train_avg_R  test_n  test_win  test_pf  test_avg_R
+ US500   ORB 15m, target 1.0     1773       54.8      0.58       -0.214    2220      55.0     0.64      -0.178
+ US500   ORB 15m, target 2.0     1773       42.3      0.68       -0.207    2220      42.9     0.76      -0.149
+ US500 ORB 15m, target close     1773       30.7      0.75       -0.197    2220      32.8     0.94      -0.047
+ US500   ORB 30m, target 1.0     1717       55.8      0.69       -0.143    2151      53.0     0.68      -0.154
+ US500   ORB 30m, target 2.0     1717       44.4      0.79       -0.122    2151      43.6     0.81      -0.106
+ US500 ORB 30m, target close     1717       36.0      0.81       -0.130    2151      37.1     0.96      -0.028
+ US500   ORB 60m, target 1.0     1612       57.5      0.86       -0.055    2018      55.7     0.85      -0.057
+ US500   ORB 60m, target 2.0     1612       47.3      0.90       -0.047    2018      47.8     0.94      -0.026
+ US500 ORB 60m, target close     1612       42.8      0.87       -0.067    2018      44.5     1.01       0.003
+ US500  IMOM 10:00->last 30m     1771       41.0      0.70       -0.084    2149      42.4     0.80      -0.065
+ US100   ORB 15m, target 1.0     1775       52.5      0.56       -0.229    2201      54.2     0.69      -0.147
+ US100   ORB 15m, target 2.0     1775       41.7      0.69       -0.200    2201      43.0     0.78      -0.132
+ US100 ORB 15m, target close     1775       29.7      0.89       -0.088    2201      33.7     1.01       0.008
+ US100   ORB 30m, target 1.0     1724       52.1      0.61       -0.192    2131      53.5     0.73      -0.119
+ US100   ORB 30m, target 2.0     1724       43.4      0.76       -0.140    2131      44.6     0.84      -0.082
+ US100 ORB 30m, target close     1724       34.3      0.84       -0.106    2131      37.9     1.06       0.034
+ US100   ORB 60m, target 1.0     1620       55.2      0.76       -0.096    2009      56.8     0.86      -0.049
+ US100   ORB 60m, target 2.0     1620       45.5      0.80       -0.097    2009      49.2     0.94      -0.025
+ US100 ORB 60m, target close     1620       40.7      0.89       -0.059    2009      45.1     0.99      -0.003
+ US100  IMOM 10:00->last 30m     1771       43.6      0.72       -0.087    2136      43.7     0.83      -0.063
+ GER40   ORB 15m, target 1.0     1715       56.4      0.78       -0.106    2212      56.6     0.77      -0.107
+ GER40   ORB 15m, target 2.0     1715       40.9      0.82       -0.115    2212      42.8     0.85      -0.091
+ GER40 ORB 15m, target close     1715       29.8      0.91       -0.065    2212      32.4     0.96      -0.029
+ GER40   ORB 30m, target 1.0     1640       54.1      0.77       -0.107    2133      57.7     0.88      -0.053
+ GER40   ORB 30m, target 2.0     1640       41.0      0.82       -0.106    2133      45.9     0.97      -0.019
+ GER40 ORB 30m, target close     1640       33.3      0.92       -0.054    2133      37.9     0.99      -0.006
+ GER40   ORB 60m, target 1.0     1525       54.0      0.80       -0.086    1965      56.2     0.89      -0.046
+ GER40   ORB 60m, target 2.0     1525       43.3      0.84       -0.081    1965      46.1     0.95      -0.022
+ GER40 ORB 60m, target close     1525       39.1      0.91       -0.049    1965      42.3     0.96      -0.019
+XAUUSD   ORB 15m, target 1.0     1995       59.0      0.65       -0.174    2202      57.9     0.71      -0.146
+XAUUSD   ORB 15m, target 2.0     1995       45.2      0.82       -0.122    2202      42.5     0.81      -0.128
+XAUUSD ORB 15m, target close     1995       24.1      0.95       -0.043    2202      25.2     0.85      -0.133
+XAUUSD   ORB 30m, target 1.0     1886       59.3      0.80       -0.093    2087      56.5     0.79      -0.101
+XAUUSD   ORB 30m, target 2.0     1886       44.6      0.91       -0.055    2087      40.9     0.84      -0.104
+XAUUSD ORB 30m, target close     1886       29.1      0.98       -0.013    2087      30.6     0.91      -0.070
+XAUUSD   ORB 60m, target 1.0     1668       57.9      0.89       -0.048    1836      53.0     0.77      -0.113
+XAUUSD   ORB 60m, target 2.0     1668       43.4      0.93       -0.044    1836      41.0     0.86      -0.086
+XAUUSD ORB 60m, target close     1668       34.2      0.99       -0.009    1836      34.9     0.92      -0.053
+
+Picked per market using 2010-2017 only: {'US500': 'ORB 60m target 2.0', 'US100': 'ORB 60m target close', 'GER40': 'ORB 60m target close', 'XAUUSD': 'ORB 60m target close'}
+Markets kept (positive in training): []
+Traceback (most recent call last):
+  File "/home/claude/signal-bot/research/intraday_study.py", line 170, in <module>
+    allt = pd.concat([v[1] for v in use.values()])
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/reshape/concat.py", line 407, in concat
+    objs, keys, ndims = _clean_keys_and_objs(objs, keys)
+
+(Training never produced a profitable setup, so no portfolio was formed; see RESULTS_intraday_regime.txt for the trend-filtered re-test.)
