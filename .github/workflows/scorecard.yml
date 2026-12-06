@@ -1,0 +1,42 @@
+# Sends the paper-trading scorecard (go/no-go stats) to Telegram every Friday after the US close,
+# and whenever you press "Run workflow" (works from the GitHub phone app: Actions > scorecard).
+name: scorecard
+on:
+  schedule:
+    - cron: "40 21 * * 5"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Rebuild trades.csv from the bots' history (one-time setup)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: signals
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0      # backfill reads the history of the state files
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Send scorecard
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ACCOUNT_SIZE: ${{ vars.ACCOUNT_SIZE || '200000' }}
+          RISK_PCT: ${{ vars.RISK_PCT || '1.0' }}
+          INTRADAY_RISK_PCT: ${{ vars.INTRADAY_RISK_PCT || '0.25' }}
+        run: |
+          if [ "${{ inputs.backfill }}" = "true" ]; then python tracker.py --backfill --summary; else python tracker.py --summary; fi
+      - name: Save tracker
+        run: |
+          git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
+          for f in trades.csv TRACKER.md; do [ -f "$f" ] && git add -f "$f"; done; true
+          git diff --cached --quiet || (git commit -qm "Update paper scorecard" && git pull -q --rebase && git push -q)

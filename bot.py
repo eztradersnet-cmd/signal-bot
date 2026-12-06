@@ -104,6 +104,18 @@ def save_state(st):
     json.dump(st, open(STATE_FILE, "w"))
 
 
+def log_trade(name, t, hit_sl, ts):
+    """Add the closed paper trade to trades.csv / TRACKER.md. Never let the tracker stop the bot."""
+    try:
+        import tracker
+        return "\n" + tracker.record(f"{name} {INTERVAL}", name, t["side"], t["time"], t["entry"], t["sl"],
+                                      t["sl"] if hit_sl else t["tp"], "stop loss" if hit_sl else "take profit",
+                                      ACCOUNT_SIZE * RISK_PCT / 100, closed=ts)
+    except Exception as e:
+        print("tracker error:", e)
+        return ""
+
+
 def check_once(p):
     """Same as the backtest: one trade at a time. While a signal is open, watch for its SL/TP
     instead of sending new signals; once it closes, report the result and look for the next one."""
@@ -121,7 +133,8 @@ def check_once(p):
             hit_tp = b.High >= t["tp"] if buy else b.Low <= t["tp"]
             if hit_sl or hit_tp:   # if both in one candle, count the stop (like the backtest)
                 res = "❌ hit stop loss" if hit_sl else "✅ hit take profit"
-                send(f"📝 Paper: {name} {t['side']} from {t['entry']:.{digits}f} {res}")
+                score = log_trade(name, t, hit_sl, ts)
+                send(f"📝 Paper: {name} {t['side']} from {t['entry']:.{digits}f} {res}" + score)
                 st = {"time": st.get("time"), "last_exit": str(ts)}
                 save_state(st)
                 print(datetime.now(timezone.utc), "CLOSED", res)

@@ -35,5 +35,5 @@ jobs:
       - name: Save state
         run: |
           git config user.name "signal-bot"; git config user.email "signal-bot@users.noreply.github.com"
-          for f in intraday_state.json chat_id.txt; do [ -f "$f" ] && git add -f "$f"; done; true
+          for f in intraday_state.json chat_id.txt trades.csv TRACKER.md; do [ -f "$f" ] && git add -f "$f"; done; true
           git diff --cached --quiet || (git commit -qm "Record intraday state" && git pull -q --rebase && git push -q)

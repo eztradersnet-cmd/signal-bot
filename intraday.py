@@ -82,8 +82,15 @@ def run_once():
             if res:
                 r = tr["side"] * (res[0] - tr["entry"]) / abs(tr["entry"] - tr["sl"])
                 if r < 0: st["losses"] += 1
+                try:
+                    import tracker
+                    score = "\n" + tracker.record("Intraday ORB", name, tr["side"], tr["time"], tr["entry"], tr["sl"],
+                                                  float(res[0]), "stop loss" if "stop" in res[1] else "session close",
+                                                  ACCOUNT * RISK_PCT / 100)
+                except Exception as e:
+                    print("tracker error:", e); score = ""
                 msgs.append(f"📝 Paper: {name} {'BUY' if tr['side'] == 1 else 'SELL'} closed at {res[0]:.2f} "
-                            f"({res[1]}), {r:+.2f}R")
+                            f"({res[1]}), {r:+.2f}R before costs" + score)
                 del st["open"][name]
             continue
         if name in st["taken"] or name in st["skip"] or len(st["taken"]) >= 4 or st["losses"] >= 2 or len(g) <= RANGE_BARS:

@@ -90,3 +90,10 @@ Options (environment variables): `SYMBOL` (EURUSD=X, GBPUSD=X, GC=F gold, NQ=F),
 
 Files: `strategy.py` (signal rules), `backtest.py` (stats + prop-firm check), `bot.py` (Telegram),
 `fetch_data.py` (download fresh data), `ftmo_sim.py` (FTMO pass odds), `EURUSD_H1.csv` (test data).
+
+## Paper-trade scorecard (go/no-go)
+Every closed paper trade from both bots is logged to `trades.csv`, and **`TRACKER.md`** shows the
+scorecard (open it in the GitHub phone app). Each close message in Telegram ends with a one-line score,
+and the `scorecard` workflow sends the full scorecard every Friday 21:40 UTC, or on demand
+(Actions > scorecard > Run workflow). Go after 4-6 weeks only if profit factor > 1.2 and worst day loss
+< 2% (both bots combined, FTMO day in Prague time, $200k sizing, after estimated costs). Code: `tracker.py`.
