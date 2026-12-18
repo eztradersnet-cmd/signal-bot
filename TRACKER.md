@@ -1,6 +1,6 @@
 # Paper trading scorecard
 
-_Updated 2026-12-18 16:49 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
+_Updated 2026-12-18 22:12 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
 
 ## Verdict: ⏳ Too early (2.1 of 4-6 weeks); on track
 
