@@ -1,21 +1,21 @@
 # Paper trading scorecard
 
-_Updated 2026-12-22 10:43 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
+_Updated 2026-12-22 15:08 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
 
 ## Verdict: ⏳ Too early (2.7 of 4-6 weeks); on track
 
 | Go/no-go test | Now | Needed | |
 |---|---|---|---|
-| Profit factor | 1.35 | > 1.2 | ✅ |
+| Profit factor | 1.25 | > 1.2 | ✅ |
 | Worst day | -1.03% (2026-12-09) | < 2.0% loss | ✅ |
 | Weeks of paper trading | 2.7 | 4 to 6 | ❌ |
 
 | | |
 |---|---|
-| Closed trades | 21 |
-| Win rate | 66.7% |
-| Average trade | +0.17R |
-| Running P&L | $+2,246 (+1.12%) |
+| Closed trades | 22 |
+| Win rate | 63.6% |
+| Average trade | +0.12R |
+| Running P&L | $+1,734 (+0.87%) |
 | Max drawdown | 1.51% |
 | Best day | $+2,913 |
 
@@ -24,13 +24,13 @@ _Updated 2026-12-22 10:43 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, in
 | Bot | Trades | Win rate | P&L |
 |---|---|---|---|
 | EURUSD 1h | 7 | 71% | $+624 |
-| Intraday ORB | 14 | 64% | $+1,623 |
+| Intraday ORB | 15 | 60% | $+1,111 |
 
 ## Daily P&L (FTMO day, Prague time)
 
 | Day | P&L | % |
 |---|---|---|
-| 2026-12-22 | $-509 | -0.25% |
+| 2026-12-22 | $-1,020 | -0.51% |
 | 2026-12-21 | $-318 | -0.16% |
 | 2026-12-18 | $+184 | +0.09% |
 | 2026-12-16 | $+2,913 | +1.46% |
@@ -46,6 +46,7 @@ _Updated 2026-12-22 10:43 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, in
 
 | Closed (UTC) | Market | Side | Entry | Exit | Result | R | P&L |
 |---|---|---|---|---|---|---|---|
+| 2026-12-22 15:08 | XAUUSD | SELL | 3603.5 | 3618.3 | stop loss | -1.02 | $-512 |
 | 2026-12-22 10:43 | GER40 | BUY | 26059.3 | 25971.3 | stop loss | -1.02 | $-509 |
 | 2026-12-21 21:37 | US500 | SELL | 7318.33 | 7348.54 | session close | -0.64 | $-318 |
 | 2026-12-18 16:49 | XAUUSD | SELL | 3674.4 | 3666.9 | session close | +0.37 | $+184 |
