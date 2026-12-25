@@ -1,14 +1,14 @@
 # Paper trading scorecard
 
-_Updated 2026-12-24 03:06 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
+_Updated 2026-12-25 22:17 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
 
-## Verdict: ⏳ Too early (2.9 of 4-6 weeks); currently failing
+## Verdict: ⏳ Too early (3.1 of 4-6 weeks); currently failing
 
 | Go/no-go test | Now | Needed | |
 |---|---|---|---|
 | Profit factor | 1.00 | > 1.2 | ❌ |
 | Worst day | -1.03% (2026-12-09) | < 2.0% loss | ✅ |
-| Weeks of paper trading | 2.9 | 4 to 6 | ❌ |
+| Weeks of paper trading | 3.1 | 4 to 6 | ❌ |
 
 | | |
 |---|---|
