@@ -1,21 +1,21 @@
 # Paper trading scorecard
 
-_Updated 2026-12-29 21:25 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
+_Updated 2026-12-30 21:58 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, intraday 0.25%), after estimated costs._
 
-## Verdict: ⏳ Too early (3.7 of 4-6 weeks); on track
+## Verdict: ⏳ Too early (3.9 of 4-6 weeks); on track
 
 | Go/no-go test | Now | Needed | |
 |---|---|---|---|
-| Profit factor | 1.32 | > 1.2 | ✅ |
+| Profit factor | 1.38 | > 1.2 | ✅ |
 | Worst day | -1.03% (2026-12-09) | < 2.0% loss | ✅ |
-| Weeks of paper trading | 3.7 | 4 to 6 | ❌ |
+| Weeks of paper trading | 3.9 | 4 to 6 | ❌ |
 
 | | |
 |---|---|
-| Closed trades | 27 |
-| Win rate | 66.7% |
-| Average trade | +0.24R |
-| Running P&L | $+2,840 (+1.42%) |
+| Closed trades | 29 |
+| Win rate | 69.0% |
+| Average trade | +0.26R |
+| Running P&L | $+3,429 (+1.71%) |
 | Max drawdown | 1.68% |
 | Best day | $+2,913 |
 
@@ -24,12 +24,13 @@ _Updated 2026-12-29 21:25 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, in
 | Bot | Trades | Win rate | P&L |
 |---|---|---|---|
 | EURUSD 1h | 9 | 67% | $-487 |
-| Intraday ORB | 18 | 67% | $+3,327 |
+| Intraday ORB | 20 | 70% | $+3,916 |
 
 ## Daily P&L (FTMO day, Prague time)
 
 | Day | P&L | % |
 |---|---|---|
+| 2026-12-30 | $+589 | +0.29% |
 | 2026-12-29 | $+2,818 | +1.41% |
 | 2026-12-24 | $-2,062 | -1.03% |
 | 2026-12-23 | $+350 | +0.18% |
@@ -49,6 +50,8 @@ _Updated 2026-12-29 21:25 UTC. Paper only, $200k FTMO sizing (EURUSD 1% risk, in
 
 | Closed (UTC) | Market | Side | Entry | Exit | Result | R | P&L |
 |---|---|---|---|---|---|---|---|
+| 2026-12-30 21:58 | US100 | SELL | 27648.4 | 27551.9 | session close | +0.40 | $+200 |
+| 2026-12-30 21:58 | US500 | SELL | 7362.51 | 7331.52 | session close | +0.78 | $+389 |
 | 2026-12-29 21:25 | US100 | SELL | 27822.8 | 27756 | session close | +0.54 | $+271 |
 | 2026-12-29 19:00 | EURUSD | SELL | 1.06406 | 1.06261 | take profit | +0.48 | $+952 |
 | 2026-12-29 16:30 | XAUUSD | SELL | 3622.8 | 3574.9 | session close | +3.19 | $+1,596 |
